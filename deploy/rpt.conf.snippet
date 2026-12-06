@@ -7,3 +7,12 @@ rxchannel = USRP/127.0.0.1:34001:32001
 duplex = 1            ; 0 = no telemetry/tones at all, 1 = half duplex with telemetry
 ;                       (check the ASL3 manual for your version)
 ; idrecording / telemetry etc.: your usual settings
+; --- On-demand mode (optional): join Discord only while something is connected ---
+; app_rpt runs these directly (no shell) and appends "<this node> <other node>".
+; Install the script first:  sudo install -m 755 scripts/asd-bridge-hook /usr/local/bin/asd-bridge-hook
+;connpgm = /usr/local/bin/asd-bridge-hook join
+;discpgm = /usr/local/bin/asd-bridge-hook leave
+; (remove the leading ; when you are ready, then restart Asterisk)
+;
+; Your normal node also needs a line in its [nodes] stanza so it can reach this one:
+;   1999 = radio@127.0.0.1/1999,NONE

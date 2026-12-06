@@ -1,0 +1,43 @@
+#!/bin/bash
+# Called by Asterisk (app_rpt connpgm / discpgm) when a link to the bridge node
+# connects or disconnects. Tells the Discord bridge to join or leave the voice
+# channel.
+#
+# rpt.conf (in the bridge node's stanza):
+#   connpgm = /usr/local/bin/asd-bridge-hook join
+#   discpgm = /usr/local/bin/asd-bridge-hook leave
+#
+# app_rpt runs this directly (no shell) and appends two arguments:
+#   $1 = join|leave   (from rpt.conf)   $2 = this node   $3 = the node that (dis)connected
+#
+# It only ever sends a one-word message to the bridge's local control port. Nothing
+# here touches the audio path, and a failure here can't affect the node.
+
+PATH=/usr/sbin:/usr/bin:/bin
+ACTION="$1"
+NODE="${2:-1999}"
+PORT="${ASD_BRIDGE_CONTROL_PORT:-34002}"
+ASTERISK="${ASTERISK_BIN:-asterisk}"
+
+send() { echo "$1" > "/dev/udp/127.0.0.1/${PORT}" 2>/dev/null; }
+
+case "$ACTION" in
+  join)
+    send join
+    ;;
+  leave)
+    # Several things can be linked at once (DTMF, web UI, other nodes). Only ask to
+    # leave when nothing is left linked. If the count can't be read, ask anyway: the
+    # bridge waits a grace period and rejoins by itself if audio shows up.
+    sleep 2
+    LINKS=$("$ASTERISK" -rx "rpt show variables ${NODE}" 2>/dev/null | sed -n 's/.*RPT_NUMLINKS=\([0-9][0-9]*\).*/\1/p' | head -1)
+    if [ -z "$LINKS" ] || [ "$LINKS" -eq 0 ]; then
+      send leave
+    fi
+    ;;
+  *)
+    echo "usage: $0 join|leave [this-node] [other-node]" >&2
+    exit 2
+    ;;
+esac
+exit 0

@@ -16,7 +16,16 @@ import { Presence } from './presence.js';
 import { writeWav } from './wav.js';
 
 const env = process.env;
-const num = (k, d) => (env[k] !== undefined && env[k] !== '' ? Number(env[k]) : d);
+const num = (k, d) => {
+  const raw = env[k];
+  if (raw === undefined || raw === '') return d;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) {
+    console.error(`${k}="${raw}" is not a number, using default ${d}. In .env, nothing may follow the value on the line.`);
+    return d;
+  }
+  return n;
+};
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 const cfg = {

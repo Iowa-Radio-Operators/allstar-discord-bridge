@@ -1,0 +1,25 @@
+{
+  "name": "allstar-discord-bridge",
+  "version": "0.1.0",
+  "description": "Listen-only bridge: AllStarLink node (chan_usrp) -> Discord voice channel",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "sim": "node tools/usrp-sim.js"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.28.1",
+    "opusscript": "^0.0.8",
+    "sodium-native": "^5.2.2"
+  },
+  "overrides": {
+    "@discordjs/opus": "file:./stubs/discordjs-opus-stub"
+  }
+}

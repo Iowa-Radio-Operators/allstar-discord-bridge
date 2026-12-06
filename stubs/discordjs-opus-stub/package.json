@@ -1,0 +1,1 @@
+{ "name": "@discordjs/opus", "version": "0.0.0-stub", "main": "index.js", "description": "Intentionally empty. We encode Opus with opusscript (pure JS), so the native @discordjs/opus build (and its vulnerable install-time deps) is not needed." }

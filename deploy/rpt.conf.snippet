@@ -1,0 +1,9 @@
+; Add a dedicated PRIVATE node whose "radio" is the bridge. Mirror your existing
+; node stanzas (templates, controlstates, etc.) and change only what is below.
+; Node numbers below 2000 are private; use whatever private number you like.
+[1999]
+rxchannel = USRP/127.0.0.1:34001:32001
+; HISIP:HISPORT:MYPORT  ->  bridge listens on 34001; Asterisk's own socket is 32001
+duplex = 1            ; 0 = no telemetry/tones at all, 1 = half duplex with telemetry
+;                       (check the ASL3 manual for your version)
+; idrecording / telemetry etc.: your usual settings

@@ -1,0 +1,21 @@
+[Unit]
+Description=AllStarLink to Discord listen-only bridge
+After=network-online.target asterisk.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=asdbridge
+WorkingDirectory=/opt/allstar-discord-bridge
+EnvironmentFile=/opt/allstar-discord-bridge/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+# Hardening: it only needs loopback UDP in and HTTPS/UDP out to Discord.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

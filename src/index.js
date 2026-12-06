@@ -27,6 +27,13 @@ const num = (k, d) => {
   return n;
 };
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+// Some network errors have an empty message; this pulls out the name, code, cause and
+// per-address failures (AggregateError) so the log says what actually went wrong.
+const describeErr = (e) => [
+  e?.name, e?.message, e?.code,
+  e?.cause && `cause=${e.cause.code || e.cause.message}`,
+  ...(e?.errors || []).map((x) => `${x.code || x.message} ${x.address || ''}:${x.port || ''}`),
+].filter(Boolean).join(' | ');
 
 const cfg = {
   token: env.DISCORD_TOKEN,
@@ -116,7 +123,8 @@ if (cfg.dryRunWav) {
       });
       connection = mine;
       mine.on('stateChange', (o, n) => log(`voice: ${o.status} -> ${n.status}`));
-      mine.on('error', (e) => log('voice error:', e.message));
+      mine.on('error', (e) => log('voice error:', describeErr(e)));
+      mine.on('debug', (m) => log('voice debug:', m)); // temporary: remove once joining is reliable
       mine.on(VoiceConnectionStatus.Disconnected, async () => {
         try {
           await Promise.race([
@@ -130,7 +138,7 @@ if (cfg.dryRunWav) {
           try { mine.destroy(); } catch {}
           if (presence.wanted) {
             log('disconnected; rejoining in 5s');
-            setTimeout(() => presence.wanted && joinFn().catch((e) => log('rejoin failed:', e.message)), 5_000);
+            setTimeout(() => presence.wanted && joinFn().catch((e) => log('rejoin failed:', describeErr(e))), 5_000);
           }
         }
       });
@@ -141,7 +149,7 @@ if (cfg.dryRunWav) {
       sink.prime();
       log('in voice channel, listening for USRP audio');
     } catch (e) {
-      log('could not join voice channel:', e.message);
+      log('could not join voice channel:', describeErr(e));
       if (mine && connection === mine) { connection = null; try { mine.destroy(); } catch {} }
       if (presence.wanted) setTimeout(() => presence.wanted && joinFn().catch(() => {}), 10_000);
     } finally {
